@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Pacote Completo Nexus Interativo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+
+      :root {
+        --bg: #eef1f6;
+        --bg-soft: #e3e8f0;
+        --surface: #ffffff;
+        --surface-2: #f4f6fa;
+        --ink: #101828;
+        --ink-2: #475467;
+        --ink-3: #667085;
+        --line: #d5dce8;
+        --accent: #0e7a5f;
+        --accent-strong: #0a5c48;
+        --accent-soft: #dcf2ea;
+        --cyan: #0b6e99;
+        --cyan-soft: #dceef7;
+        --amber: #9a6a00;
+        --amber-soft: #f7ecd2;
+        --violet: #5b4bc4;
+        --violet-soft: #e7e3fb;
+        --bar-track: #dde3ec;
+        --shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 8px 24px -12px rgba(16, 24, 40, .18);
+        --radius: 16px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0a0f1a;
+          --bg-soft: #0d1524;
+          --surface: #111a2c;
+          --surface-2: #162136;
+          --ink: #eef2f9;
+          --ink-2: #b6c2d6;
+          --ink-3: #8b9bb4;
+          --line: #243350;
+          --accent: #2fbf9b;
+          --accent-strong: #5fd8ba;
+          --accent-soft: #12382f;
+          --cyan: #4db8e8;
+          --cyan-soft: #12303f;
+          --amber: #e8b64c;
+          --amber-soft: #3a2f10;
+          --violet: #a79bf5;
+          --violet-soft: #282350;
+          --bar-track: #22304d;
+          --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 10px 28px -12px rgba(0, 0, 0, .55);
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        font-family: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        line-height: 1.55;
+        -webkit-font-smoothing: antialiased;
+      }
+      .mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
+
+      .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+      /* ---------- Hero ---------- */
+      .hero {
+        background:
+          radial-gradient(720px 320px at 85% -60px, rgba(47, 191, 155, .22), transparent 60%),
+          radial-gradient(560px 300px at -80px 40px, rgba(77, 184, 232, .16), transparent 60%),
+          var(--bg-soft);
+        border-bottom: 1px solid var(--line);
+      }
+      .hero-inner { padding: 44px 0 38px; }
+      .hero .brand {
+        display: inline-flex; align-items: center; gap: 10px;
+        font-family: "JetBrains Mono", monospace; font-size: .8rem; font-weight: 700;
+        letter-spacing: .14em; text-transform: uppercase; color: var(--accent);
+      }
+      .hero .brand svg { flex: none; }
+      .hero h1 {
+        margin: 14px 0 10px; font-size: clamp(1.9rem, 5vw, 3rem);
+        line-height: 1.08; font-weight: 800; letter-spacing: -.02em; max-width: 16ch;
+      }
+      .hero p.lead { margin: 0; max-width: 62ch; color: var(--ink-2); font-size: 1.05rem; }
+      .hero .byline { margin-top: 16px; color: var(--ink-3); font-size: .95rem; }
+      .hero .byline strong { color: var(--ink); }
+
+      /* ---------- Progress ---------- */
+      .progress-panel {
+        margin-top: -26px; position: relative; z-index: 2;
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: var(--radius); box-shadow: var(--shadow);
+        padding: 24px;
+      }
+      .progress-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; }
+      .progress-head h2 { margin: 0; font-size: 1.25rem; font-weight: 800; letter-spacing: -.01em; }
+      .progress-count { font-family: "JetBrains Mono", monospace; font-weight: 700; color: var(--ink-2); }
+      .progress-pct {
+        margin-left: auto; font-family: "JetBrains Mono", monospace;
+        font-size: 2rem; font-weight: 700; color: var(--accent); line-height: 1;
+      }
+      .bar {
+        margin-top: 16px; height: 14px; border-radius: 999px;
+        background: var(--bar-track); overflow: hidden;
+      }
+      .bar-fill {
+        height: 100%; width: 0%;
+        background: linear-gradient(90deg, var(--cyan), var(--accent));
+        border-radius: 999px;
+        transition: width .7s cubic-bezier(.22, 1, .36, 1);
+      }
+      .progress-msg { margin: 12px 0 0; color: var(--ink-2); font-size: .98rem; }
+      .progress-msg.complete { color: var(--accent-strong); font-weight: 800; font-size: 1.1rem; }
+
+      .checklist { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 8px; }
+      @media (min-width: 760px) { .checklist { grid-template-columns: 1fr 1fr; } }
+      .checklist label {
+        display: flex; align-items: center; gap: 12px; cursor: pointer;
+        background: var(--surface-2); border: 1px solid var(--line);
+        border-radius: 12px; padding: 10px 14px; min-height: 52px;
+        font-weight: 600; font-size: .95rem; transition: border-color .15s, background .15s;
+      }
+      .checklist label:hover { border-color: var(--accent); }
+      .checklist input[type="checkbox"] {
+        width: 22px; height: 22px; flex: none; margin: 0;
+        accent-color: var(--accent); cursor: pointer;
+      }
+      .checklist label.done { color: var(--ink-3); }
+      .checklist label.done .item-name { text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: var(--accent); }
+      .checklist .item-num { font-family: "JetBrains Mono", monospace; font-size: .78rem; color: var(--ink-3); font-weight: 700; }
+      .progress-actions { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+      .saved-note { color: var(--ink-3); font-size: .85rem; }
+
+      /* ---------- Buttons ---------- */
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        min-height: 44px; padding: 10px 18px; border-radius: 10px;
+        font: inherit; font-weight: 700; font-size: .95rem; cursor: pointer;
+        border: 1px solid transparent; text-decoration: none;
+        transition: background .15s, border-color .15s, transform .1s;
+      }
+      .btn:active { transform: translateY(1px); }
+      .btn-primary { background: var(--accent); color: #fff; }
+      .btn-primary:hover { background: var(--accent-strong); }
+      @media (prefers-color-scheme: dark) { .btn-primary { color: #06231b; } .btn-primary:hover { color: #06231b; } }
+      .btn-ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+      .btn-ghost:hover { border-color: var(--accent); color: var(--accent-strong); }
+      .btn-small { min-height: 40px; padding: 8px 14px; font-size: .88rem; }
+      .btn:focus-visible, .filter-btn:focus-visible, .checklist input:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+
+      /* ---------- Filters ---------- */
+      .projects { padding: 40px 0 8px; }
+      .projects h2 { margin: 0 0 6px; font-size: 1.5rem; font-weight: 800; letter-spacing: -.01em; }
+      .projects .sub { margin: 0 0 20px; color: var(--ink-2); max-width: 66ch; }
+      .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+      .filter-btn {
+        min-height: 40px; padding: 8px 16px; border-radius: 999px;
+        font: inherit; font-weight: 700; font-size: .9rem; cursor: pointer;
+        background: var(--surface); color: var(--ink-2); border: 1px solid var(--line);
+        transition: background .15s, color .15s, border-color .15s;
+      }
+      .filter-btn:hover { border-color: var(--accent); color: var(--ink); }
+      .filter-btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+      /* ---------- Cards ---------- */
+      .grid { display: grid; gap: 18px; grid-template-columns: 1fr; }
+      @media (min-width: 640px) { .grid { grid-template-columns: 1fr 1fr; } }
+      @media (min-width: 1020px) { .grid { grid-template-columns: 1fr 1fr 1fr; } }
+      .card {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: var(--radius); box-shadow: var(--shadow);
+        padding: 22px; display: flex; flex-direction: column; gap: 12px;
+      }
+      .card[hidden] { display: none; }
+      .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+      .card-icon {
+        width: 46px; height: 46px; border-radius: 12px; flex: none;
+        display: grid; place-items: center;
+      }
+      .icon-site { background: var(--cyan-soft); color: var(--cyan); }
+      .icon-doc { background: var(--violet-soft); color: var(--violet); }
+      .icon-sheet { background: var(--accent-soft); color: var(--accent); }
+      .icon-work { background: var(--amber-soft); color: var(--amber); }
+      .card-num { font-family: "JetBrains Mono", monospace; font-size: .8rem; font-weight: 700; color: var(--ink-3); }
+      .tag {
+        display: inline-block; align-self: flex-start;
+        font-size: .75rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+        padding: 4px 10px; border-radius: 999px;
+      }
+      .tag-site { background: var(--cyan-soft); color: var(--cyan); }
+      .tag-doc { background: var(--violet-soft); color: var(--violet); }
+      .tag-sheet { background: var(--accent-soft); color: var(--accent-strong); }
+      .tag-work { background: var(--amber-soft); color: var(--amber); }
+      .card h3 { margin: 0; font-size: 1.15rem; font-weight: 800; line-height: 1.3; letter-spacing: -.01em; }
+      .card p { margin: 0; color: var(--ink-2); font-size: .95rem; flex: 1; }
+      .demo-box {
+        background: var(--surface-2); border: 1px dashed var(--line);
+        border-radius: 12px; padding: 12px 14px; font-size: .9rem;
+      }
+      .demo-box .demo-title { font-weight: 800; color: var(--ink); display: block; margin-bottom: 6px; font-size: .85rem; }
+      .demo-box dl { margin: 0; display: grid; gap: 3px; }
+      .demo-box .row { display: flex; justify-content: space-between; gap: 12px; }
+      .demo-box dt { color: var(--ink-2); }
+      .demo-box dd { margin: 0; font-family: "JetBrains Mono", monospace; font-weight: 700; }
+      .demo-box .row.total { border-top: 1px solid var(--line); padding-top: 5px; margin-top: 3px; }
+      .demo-box .row.total dd { color: var(--accent-strong); }
+      .card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+      .card-actions .btn { flex: 1 1 auto; }
+      .copy-btn.copied { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-strong); }
+
+      .empty-filter { display: none; color: var(--ink-2); padding: 24px 0; }
+      .empty-filter.show { display: block; }
+
+      /* ---------- Honesty note / footer ---------- */
+      .note {
+        margin: 34px 0 0; background: var(--surface); border: 1px solid var(--line);
+        border-radius: var(--radius); padding: 20px 22px; color: var(--ink-2); font-size: .95rem;
+      }
+      .note strong { color: var(--ink); }
+      footer { padding: 28px 0 40px; color: var(--ink-3); font-size: .9rem; }
+      footer a { color: var(--accent-strong); font-weight: 700; }
+
+      @keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.06); } 100% { transform: scale(1); } }
+      .bar-fill.celebrate { animation: pop .5s ease; transform-origin: left center; }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        .bar-fill { transition: none; }
+        .bar-fill.celebrate { animation: none; }
+        .btn:active { transform: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="hero">
+      <div class="wrap hero-inner">
+        <span class="brand">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          Nexus Cybersecurity
+        </span>
+        <h1>Pacote completo de projetos</h1>
+        <p class="lead">Sete projetos prontos para abrir e usar: portfólio, ferramentas de segurança digital, roteiro de testes, guia de prevenção a golpes e controle financeiro. Marque o que já está publicado, acompanhe o avanço e abra cada projeto pelo cartão dele.</p>
+        <p class="byline">por <strong>Pedro Leal</strong> · Analista de Sistemas Pleno</p>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <!-- Progresso do pacote -->
+      <section class="progress-panel" aria-labelledby="progress-title">
+        <div class="progress-head">
+          <h2 id="progress-title">Progresso do pacote</h2>
+          <span class="progress-count" id="progress-count">0 de 7 concluídos</span>
+          <span class="progress-pct" id="progress-pct" aria-hidden="true">0%</span>
+        </div>
+        <div class="bar" role="progressbar" aria-label="Progresso do pacote" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar">
+          <div class="bar-fill" id="bar-fill"></div>
+        </div>
+        <p class="progress-msg" id="progress-msg" aria-live="polite">Nenhum projeto marcado ainda. Marque o primeiro para começar.</p>
+
+        <ul class="checklist" id="checklist"></ul>
+
+        <div class="progress-actions">
+          <button type="button" class="btn btn-ghost btn-small" id="clear-btn">Limpar marcações</button>
+          <span class="saved-note">As marcações ficam salvas neste navegador, neste aparelho.</span>
+        </div>
+      </section>
+
+      <!-- Projetos -->
+      <section class="projects" aria-labelledby="projects-title">
+        <h2 id="projects-title">Os 7 projetos</h2>
+        <p class="sub">Use os filtros para ver só um tipo de projeto. Cada cartão abre o projeto no navegador e tem um botão para copiar o link.</p>
+
+        <div class="filters" role="group" aria-label="Filtrar projetos por tipo">
+          <button type="button" class="filter-btn" data-filter="todos" aria-pressed="true">Todos</button>
+          <button type="button" class="filter-btn" data-filter="site" aria-pressed="false">Sites</button>
+          <button type="button" class="filter-btn" data-filter="doc" aria-pressed="false">Documentos e guias</button>
+          <button type="button" class="filter-btn" data-filter="planilha" aria-pressed="false">Planilha</button>
+          <button type="button" class="filter-btn" data-filter="trabalho" aria-pressed="false">Arquivo de trabalho</button>
+        </div>
+
+        <div class="grid" id="grid"></div>
+        <p class="empty-filter" id="empty-filter">Nenhum projeto neste filtro.</p>
+      </section>
+
+      <div class="note">
+        <strong>Transparência:</strong> nenhum projeto deste pacote inventa cliente, depoimento ou resultado. A planilha de controle financeiro usa a <strong>Loja Exemplo</strong>, uma empresa fictícia criada só para demonstrar como a planilha funciona — os valores dela não são de um cliente real.
+      </div>
+
+      <footer>
+        Nexus Cybersecurity · Pedro Leal — código e projetos no
+        <a href="https://github.com/P3droleal" target="_blank" rel="noopener">GitHub</a>.
+      </footer>
+    </main>
+
+    <script>
+      var PROJECTS = [
+        {
+          id: "portfolio",
+          num: "01",
+          type: "site",
+          typeLabel: "Site",
+          title: "Portfólio Nexus Cybersecurity",
+          desc: "A página principal da Nexus: apresenta os serviços de suporte de TI e segurança digital, os projetos do pacote e os canais de contato para trabalho freelance.",
+          url: "https://p3droleal.github.io/nexus-cybersecurity/",
+          icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>'
+        },
+        {
+          id: "checklist",
+          num: "02",
+          type: "site",
+          typeLabel: "Site",
+          title: "Checklist interativo de segurança digital",
+          desc: "Lista interativa com 19 itens em 5 categorias para revisar a segurança de contas, aparelhos e redes. A pessoa marca o que já fez e acompanha a pontuação e o próximo passo recomendado.",
+          url: "https://p3droleal.github.io/checklist-seguranca-digital/",
+          icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>'
+        },
+        {
+          id: "gerador",
+          num: "03",
+          type: "site",
+          typeLabel: "Site",
+          title: "Gerador de senhas fortes",
+          desc: "Gera senhas de 8 a 64 caracteres com letras, números e símbolos, medidor de força, botão de copiar e modo frase-senha em português. Também analisa senhas que a pessoa já usa.",
+          url: "https://p3droleal.github.io/gerador-senhas-fortes/",
+          icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m11 12 9.5-9.5"/><path d="M16 8l3 3"/><path d="M20 4l2.5 2.5"/></svg>'
+        },
+        {
+          id: "roteiro",
+          num: "04",
+          type: "doc",
+          typeLabel: "Documento e guia",
+          title: "Roteiro de testes de QA interativo",
+          desc: "24 casos de teste prontos — cadastro, login, recuperação de senha, pagamento e uso no celular — cada um com passos, resultado esperado e espaço para registrar o resultado. Na versão interativa, dá para marcar Passou ou Falhou e ver o resumo.",
+          url: "https://p3droleal.github.io/roteiro-testes-qa/",
+          icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg>'
+        },
+        {
+          id: "guia",
+          num: "05",
+          type: "doc",
+          typeLabel: "Documento e guia",
+          title: "Guia anti-golpes interativo",
+          desc: "Guia em português simples para pequenas empresas: phishing, boleto falso, WhatsApp clonado, Pix falso e falso fornecedor. Na versão interativa, um quiz com situações de golpe para treinar o que fazer em cada caso.",
+          url: "https://p3droleal.github.io/guia-anti-golpes/",
+          icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>'
+        },
+        {
+          id: "planilha",
+          num: "06",
+          type: "planilha",
+          typeLabel: "Planilha",
+          title: "Planilha de controle financeiro interativa",
+          desc: "Aplicativo para lançar receitas e despesas e ver totais, resultado e gráfico atualizados na hora. Abre com o exemplo demonstrativo da Loja Exemplo, com dados fictícios.",
+          url: "https://p3droleal.github.io/planilha-controle-financeiro/",
+          demo: true,
+          icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg>'
+        },
+        {
+          id: "pacote",
+          num: "07",
+          type: "trabalho",
+          typeLabel: "Arquivo de trabalho",
+          title: "Pacote completo — perfil freelance e propostas",
+          desc: "O material de trabalho do pacote: perfil freelance de suporte de TI e segurança digital e as propostas prontas para enviar em plataformas de trabalho. Este item não tem site próprio — fica no perfil do GitHub.",
+          url: "https://github.com/P3droleal",
+          openLabel: "Abrir o GitHub",
+          icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>'
+        }
+      ];
+
+      var STORAGE_KEY = "nexus-pacote-progresso-v1";
+      var state = {};
+
+      function loadState() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) { state = JSON.parse(raw) || {}; }
+        } catch (e) { state = {}; }
+      }
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      /* ---------- Checklist de progresso ---------- */
+      var checklistEl = document.getElementById("checklist");
+      PROJECTS.forEach(function (p) {
+        var li = document.createElement("li");
+        var label = document.createElement("label");
+        label.id = "label-" + p.id;
+        var cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.id = "check-" + p.id;
+        cb.setAttribute("data-id", p.id);
+        var num = document.createElement("span");
+        num.className = "item-num";
+        num.textContent = p.num;
+        var name = document.createElement("span");
+        name.className = "item-name";
+        name.textContent = p.title;
+        label.appendChild(cb);
+        label.appendChild(num);
+        label.appendChild(name);
+        li.appendChild(label);
+        checklistEl.appendChild(li);
+        cb.addEventListener("change", function () {
+          state[p.id] = cb.checked;
+          saveState();
+          renderProgress();
+        });
+      });
+
+      function messageFor(done) {
+        if (done === 0) return "Nenhum projeto marcado ainda. Marque o primeiro para começar.";
+        if (done <= 2) return "Bom começo! Os primeiros projetos já estão marcados. Continue pelos cartões abaixo.";
+        if (done <= 4) return "Você já passou da metade do caminho. Faltam poucos projetos para fechar o pacote.";
+        if (done <= 6) return "Quase lá! Só falta marcar o restante para completar o pacote.";
+        return "Pacote completo!";
+      }
+
+      function renderProgress() {
+        var done = 0;
+        PROJECTS.forEach(function (p) {
+          var checked = !!state[p.id];
+          if (checked) done++;
+          var cb = document.getElementById("check-" + p.id);
+          var label = document.getElementById("label-" + p.id);
+          if (cb) cb.checked = checked;
+          if (label) label.classList.toggle("done", checked);
+        });
+        var pct = Math.round((done / PROJECTS.length) * 100);
+        document.getElementById("progress-pct").textContent = pct + "%";
+        document.getElementById("progress-count").textContent = done + " de " + PROJECTS.length + " concluídos";
+        var fill = document.getElementById("bar-fill");
+        fill.style.width = pct + "%";
+        document.getElementById("progress-bar").setAttribute("aria-valuenow", String(pct));
+        var msg = document.getElementById("progress-msg");
+        msg.textContent = messageFor(done);
+        msg.classList.toggle("complete", done === PROJECTS.length);
+        if (done === PROJECTS.length) {
+          fill.classList.remove("celebrate");
+          void fill.offsetWidth;
+          fill.classList.add("celebrate");
+        }
+      }
+
+      document.getElementById("clear-btn").addEventListener("click", function () {
+        state = {};
+        saveState();
+        renderProgress();
+      });
+
+      /* ---------- Cartões ---------- */
+      var grid = document.getElementById("grid");
+      var iconClass = { site: "icon-site", doc: "icon-doc", planilha: "icon-sheet", trabalho: "icon-work" };
+      var tagClass = { site: "tag-site", doc: "tag-doc", planilha: "tag-sheet", trabalho: "tag-work" };
+
+      PROJECTS.forEach(function (p) {
+        var card = document.createElement("article");
+        card.className = "card";
+        card.setAttribute("data-type", p.type);
+
+        var demoHtml = "";
+        if (p.demo) {
+          demoHtml =
+            '<div class="demo-box">' +
+              '<span class="demo-title">Exemplo demonstrativo — Loja Exemplo (dados fictícios)</span>' +
+              '<dl>' +
+                '<div class="row"><dt>Receitas</dt><dd>R$ 7.880,00</dd></div>' +
+                '<div class="row"><dt>Despesas</dt><dd>R$ 3.670,40</dd></div>' +
+                '<div class="row total"><dt>Resultado</dt><dd>R$ 4.209,60</dd></div>' +
+              '</dl>' +
+            '</div>';
+        }
+
+        card.innerHTML =
+          '<div class="card-top">' +
+            '<span class="card-icon ' + iconClass[p.type] + '">' + p.icon + '</span>' +
+            '<span class="card-num">' + p.num + ' / 07</span>' +
+          '</div>' +
+          '<span class="tag ' + tagClass[p.type] + '">' + p.typeLabel + '</span>' +
+          '<h3>' + p.title + '</h3>' +
+          '<p>' + p.desc + '</p>' +
+          demoHtml +
+          '<div class="card-actions">' +
+            '<a class="btn btn-primary" href="' + p.url + '" target="_blank" rel="noopener">' + (p.openLabel || "Abrir projeto") +
+              ' <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>' +
+            '<button type="button" class="btn btn-ghost copy-btn" data-url="' + p.url + '">' +
+              '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>' +
+              '<span class="copy-label">Copiar link</span></button>' +
+          '</div>';
+        grid.appendChild(card);
+      });
+
+      /* ---------- Copiar link ---------- */
+      function copyText(text, done) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text, done); });
+        } else {
+          fallbackCopy(text, done);
+        }
+      }
+      function fallbackCopy(text, done) {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(ta);
+        done();
+      }
+      grid.addEventListener("click", function (ev) {
+        var btn = ev.target.closest(".copy-btn");
+        if (!btn) return;
+        copyText(btn.getAttribute("data-url"), function () {
+          var label = btn.querySelector(".copy-label");
+          var original = "Copiar link";
+          btn.classList.add("copied");
+          label.textContent = "Copiado ✓";
+          btn.disabled = true;
+          setTimeout(function () {
+            btn.classList.remove("copied");
+            label.textContent = original;
+            btn.disabled = false;
+          }, 2000);
+        });
+      });
+
+      /* ---------- Filtros ---------- */
+      var filterBtns = document.querySelectorAll(".filter-btn");
+      var emptyFilter = document.getElementById("empty-filter");
+      filterBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          filterBtns.forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
+          btn.setAttribute("aria-pressed", "true");
+          var f = btn.getAttribute("data-filter");
+          var visible = 0;
+          document.querySelectorAll(".card").forEach(function (card) {
+            var show = f === "todos" || card.getAttribute("data-type") === f;
+            card.hidden = !show;
+            if (show) visible++;
+          });
+          emptyFilter.classList.toggle("show", visible === 0);
+        });
+      });
+
+      loadState();
+      renderProgress();
+    </script>
+  </body>
+</html>
